@@ -215,6 +215,7 @@
                         <div class="mb-8">
                             <h2 id="modalTitle" class="text-3xl md:text-5xl font-serif font-bold text-white mb-2 leading-tight"></h2>
                             <h3 id="modalArtist" class="text-xl md:text-2xl text-gray-400 font-light"></h3>
+                            <div id="modalListen" class="hidden mt-5"></div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-4 mb-10 pb-8 border-b border-gray-800">
@@ -364,8 +365,22 @@
 
                     // ====== FORMATAÇÃO DA FICHA TÉCNICA (COM CONTROLE DE ESPAÇAMENTO) ======
                     let fichaFormatada = "";
+                    let ouvir = null;
                     if (item.ficha) {
-                        const linhas = String(item.ficha).split('\n');
+                        const linhas = String(item.ficha).split('\n').filter(linha => {
+                            const texto = linha.trim();
+                            if (texto.toLowerCase().startsWith('ouvir:')) {
+                                const match = texto.match(/href="([^"]+)"/);
+                                if (match) {
+                                    ouvir = {
+                                        url: match[1],
+                                        servico: match[1].includes('youtube') ? 'YouTube' : 'Spotify'
+                                    };
+                                }
+                                return false;
+                            }
+                            return true;
+                        });
                         
                         fichaFormatada = linhas.map(linha => {
                             let texto = linha.trim();
@@ -395,7 +410,8 @@
                         cover: coverUrl,
                         gallery: gallery,
                         tracks: faixasFormatadas,
-                        credits: fichaFormatada
+                        credits: fichaFormatada,
+                        listen: ouvir
                     };
                 });
 
@@ -501,6 +517,15 @@
             ).join('<span class="text-gray-700 mx-2 text-sm">•</span>');
             
             document.getElementById('modalArtist').innerHTML = artistLinks;
+
+            const listenEl = document.getElementById('modalListen');
+            if (album.listen) {
+                listenEl.innerHTML = `<a href="${album.listen.url}" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 bg-accent text-brand-950 font-semibold text-sm px-5 py-2.5 rounded-full shadow-lg shadow-accent/20 hover:brightness-110 transition-all"><span class="w-5 h-5 rounded-full bg-brand-950 text-accent flex items-center justify-center text-[9px] pl-0.5"><i class="fa-solid fa-play"></i></span>Ouvir no ${album.listen.servico}<i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-60"></i></a>`;
+                listenEl.classList.remove('hidden');
+            } else {
+                listenEl.innerHTML = '';
+                listenEl.classList.add('hidden');
+            }
 
             document.getElementById('modalYear').innerText = album.fullDate; 
             document.getElementById('modalLabel').innerText = album.label;
