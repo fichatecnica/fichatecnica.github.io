@@ -348,9 +348,13 @@
                     }
 
                     // ====== SEPARAÇÃO MÚLTIPLA DE ARTISTAS E GRAVADORAS ======
+                    // Nomes que contêm "e"/"&" mas são um nome só não podem ser partidos
+                    const nomesProtegidos = ['Xutos & Pontapés', 'Diversão e Arte'];
+                    const proteger = (texto) => nomesProtegidos.reduce((t, nome, i) => t.split(nome).join(`\u0001${i}\u0001`), String(texto));
+                    const restaurar = (texto) => nomesProtegidos.reduce((t, nome, i) => t.split(`\u0001${i}\u0001`).join(nome), texto);
                     const separador = /\s+(?:e|E|&)\s+|,|;/;
-                    const listaArtistas = item.artista ? String(item.artista).split(separador).map(s => s.trim()).filter(Boolean) : ['Artista Desconhecido'];
-                    const listaGravadoras = item.gravadora ? String(item.gravadora).split(separador).map(s => s.trim()).filter(Boolean) : ['Independente'];
+                    const listaArtistas = item.artista ? proteger(item.artista).split(separador).map(s => restaurar(s.trim())).filter(Boolean) : ['Artista Desconhecido'];
+                    const listaGravadoras = item.gravadora ? proteger(item.gravadora).split(separador).map(s => restaurar(s.trim())).filter(Boolean) : ['Independente'];
 
                     // ====== FORMATAÇÃO DAS FAIXAS ======
                     let faixasFormatadas = "";
