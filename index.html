@@ -120,6 +120,28 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Botão do menu (celular) -->
+                <button id="mobileMenuBtn" class="md:hidden text-gray-300 hover:text-white p-2" aria-label="Abrir menu" aria-expanded="false" onclick="toggleMobileMenu()">
+                    <i id="mobileMenuIcon" class="fa-solid fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu (celular) -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-gray-800 bg-brand-950/95 backdrop-blur">
+            <div class="px-4 py-4 flex flex-col gap-1">
+                <div class="relative mb-3">
+                    <input type="text" id="searchInputMobile" placeholder="Buscar artista ou álbum..."
+                        class="bg-brand-900 border border-gray-700 text-sm rounded-full focus:ring-accent focus:border-accent block w-full pl-10 p-2.5 transition-all text-gray-300 placeholder-gray-500">
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <i class="fa-solid fa-search text-gray-500"></i>
+                    </div>
+                </div>
+                <a href="#" onclick="switchView('home'); clearFilters(); toggleMobileMenu(true); return false;" class="text-gray-200 font-medium py-3 px-2 rounded-lg hover:bg-brand-900 transition-colors"><i class="fa-solid fa-record-vinyl text-accent mr-3 w-5 text-center"></i>Discos</a>
+                <a href="#" onclick="switchView('artistas'); toggleMobileMenu(true); return false;" class="text-gray-200 font-medium py-3 px-2 rounded-lg hover:bg-brand-900 transition-colors"><i class="fa-solid fa-users text-accent mr-3 w-5 text-center"></i>Artistas</a>
+                <a href="#" onclick="switchView('anos'); toggleMobileMenu(true); return false;" class="text-gray-200 font-medium py-3 px-2 rounded-lg hover:bg-brand-900 transition-colors"><i class="fa-solid fa-calendar-days text-accent mr-3 w-5 text-center"></i>Anos</a>
+                <a href="#" onclick="switchView('gravadoras'); toggleMobileMenu(true); return false;" class="text-gray-200 font-medium py-3 px-2 rounded-lg hover:bg-brand-900 transition-colors"><i class="fa-solid fa-compact-disc text-accent mr-3 w-5 text-center"></i>Gravadoras</a>
             </div>
         </div>
     </nav>
@@ -502,6 +524,25 @@
             });
             
             renderCatalog(filtered);
+        });
+
+        // Menu do celular
+        function toggleMobileMenu(forceClose) {
+            const menu = document.getElementById('mobileMenu');
+            const btn = document.getElementById('mobileMenuBtn');
+            const icon = document.getElementById('mobileMenuIcon');
+            const willOpen = forceClose ? false : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willOpen);
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            btn.setAttribute('aria-label', willOpen ? 'Fechar menu' : 'Abrir menu');
+            icon.className = willOpen ? 'fa-solid fa-xmark text-2xl' : 'fa-solid fa-bars text-2xl';
+        }
+
+        // Busca do celular usa a mesma lógica da busca principal
+        document.getElementById('searchInputMobile').addEventListener('input', (e) => {
+            const main = document.getElementById('searchInput');
+            main.value = e.target.value;
+            main.dispatchEvent(new Event('input'));
         });
 
         const modal = document.getElementById('albumModal');
